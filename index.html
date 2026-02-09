@@ -1,0 +1,2110 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Net Literacy RPG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=M+PLUS+1:wght@400;500;700&family=Orbitron:wght@700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    :root {
+      --bg-primary: #1a1a2e;
+      --bg-secondary: #16213e;
+      --bg-chat: #0f0f23;
+      --accent: #e94560;
+      --accent-glow: rgba(233, 69, 96, 0.3);
+      --text-primary: #eaeaea;
+      --text-secondary: #a0a0a0;
+      --text-muted: #666;
+      --discord-green: #43b581;
+      --discord-yellow: #faa61a;
+      --border: #2a2a4a;
+    }
+
+    body {
+      font-family: 'M PLUS 1', sans-serif;
+      background: var(--bg-primary);
+      color: var(--text-primary);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .container {
+      max-width: 480px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-secondary);
+      position: relative;
+    }
+
+    /* Header */
+    .header {
+      background: var(--bg-chat);
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .header-icon {
+      width: 40px;
+      height: 40px;
+      background: linear-gradient(135deg, #5865f2, #7289da);
+      border-radius: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .header-info h1 {
+      font-size: 16px;
+      font-weight: 500;
+    }
+
+    .header-info span {
+      font-size: 12px;
+      color: var(--text-secondary);
+    }
+
+    .online-dot {
+      width: 8px;
+      height: 8px;
+      background: var(--discord-green);
+      border-radius: 50%;
+      display: inline-block;
+      margin-right: 4px;
+    }
+
+    /* Progress */
+    .progress-bar {
+      height: 3px;
+      background: var(--border);
+    }
+
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, var(--accent), #f39c12);
+      transition: width 0.5s ease;
+    }
+
+    /* Chat Area */
+    .chat-area {
+      flex: 1;
+      padding: 16px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Messages */
+    .message {
+      display: flex;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: messageIn 0.4s ease forwards;
+    }
+
+    @keyframes messageIn {
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #667eea, #764ba2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 14px;
+      font-weight: 700;
+      flex-shrink: 0;
+    }
+
+    .avatar.you {
+      background: linear-gradient(135deg, var(--accent), #f39c12);
+    }
+
+    .avatar.system {
+      background: linear-gradient(135deg, #43b581, #3ca374);
+    }
+
+    .message-content {
+      flex: 1;
+    }
+
+    .message-header {
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
+
+    .username {
+      font-weight: 500;
+      font-size: 14px;
+      color: #7289da;
+    }
+
+    .username.you {
+      color: var(--accent);
+    }
+
+    .timestamp {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    .message-text {
+      font-size: 14px;
+      line-height: 1.5;
+      color: var(--text-primary);
+    }
+
+    /* Typing indicator */
+    .typing-indicator {
+      display: flex;
+      gap: 12px;
+      padding: 8px 0;
+    }
+
+    .typing-dots {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      padding: 8px 12px;
+      background: var(--bg-chat);
+      border-radius: 12px;
+    }
+
+    .typing-dots span {
+      width: 8px;
+      height: 8px;
+      background: var(--text-muted);
+      border-radius: 50%;
+      animation: bounce 1.4s infinite ease-in-out;
+    }
+
+    .typing-dots span:nth-child(1) { animation-delay: 0s; }
+    .typing-dots span:nth-child(2) { animation-delay: 0.2s; }
+    .typing-dots span:nth-child(3) { animation-delay: 0.4s; }
+
+    @keyframes bounce {
+      0%, 80%, 100% { transform: translateY(0); }
+      40% { transform: translateY(-6px); }
+    }
+
+    /* Screenshot */
+    .screenshot {
+      margin-top: 8px;
+      background: var(--bg-chat);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 24px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 12px;
+    }
+
+    .screenshot::before {
+      content: '📷';
+      display: block;
+      font-size: 24px;
+      margin-bottom: 8px;
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 20px 0;
+      opacity: 0;
+      animation: fadeIn 0.8s ease forwards;
+    }
+
+    @keyframes fadeIn {
+      to { opacity: 1; }
+    }
+
+    .divider-line {
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .divider-text {
+      font-size: 12px;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    /* Choices */
+    .choices {
+      padding: 16px;
+      background: var(--bg-chat);
+      border-top: 1px solid var(--border);
+    }
+
+    .choices-label {
+      font-size: 12px;
+      color: var(--text-secondary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .choices-label::before {
+      content: '💬';
+    }
+
+    .choice-btn {
+      width: 100%;
+      padding: 14px 16px;
+      margin-bottom: 8px;
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      opacity: 0;
+      transform: translateX(-10px);
+      animation: choiceIn 0.3s ease forwards;
+    }
+
+    .choice-btn:nth-child(2) { animation-delay: 0.15s; }
+    .choice-btn:nth-child(3) { animation-delay: 0.3s; }
+    .choice-btn:nth-child(4) { animation-delay: 0.45s; }
+    .choice-btn:nth-child(5) { animation-delay: 0.6s; }
+
+    @keyframes choiceIn {
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    .choice-btn:hover {
+      background: var(--bg-primary);
+      border-color: var(--accent);
+      transform: translateX(4px);
+    }
+
+    .choice-btn:active {
+      transform: scale(0.98);
+    }
+
+    /* Next Button */
+    .next-btn {
+      width: 100%;
+      padding: 16px;
+      background: linear-gradient(135deg, var(--accent), #c0392b);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 16px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      display: none;
+    }
+
+    .next-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .next-btn.visible {
+      display: block;
+      animation: fadeIn 0.3s ease;
+    }
+
+    /* Title Screen */
+    .title-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 32px;
+      text-align: center;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(233, 69, 96, 0.1) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(114, 137, 218, 0.1) 0%, transparent 50%),
+        var(--bg-secondary);
+    }
+
+    .title-logo {
+      font-family: 'Orbitron', sans-serif;
+      font-size: 28px;
+      font-weight: 700;
+      background: linear-gradient(135deg, var(--accent), #f39c12, #7289da);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+      letter-spacing: 2px;
+    }
+
+    .title-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 48px;
+    }
+
+    .title-desc {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+      margin-bottom: 48px;
+      max-width: 320px;
+    }
+
+    .start-btn {
+      padding: 18px 64px;
+      background: linear-gradient(135deg, var(--accent), #c0392b);
+      border: none;
+      border-radius: 12px;
+      color: white;
+      font-size: 18px;
+      font-weight: 700;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      box-shadow: 0 4px 20px var(--accent-glow);
+    }
+
+    .start-btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 30px var(--accent-glow);
+    }
+
+    /* SNS Guide */
+    .sns-guide {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 32px;
+      padding: 16px;
+      background: var(--bg-chat);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 280px;
+    }
+
+    .sns-item {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .sns-icon {
+      font-size: 20px;
+      width: 32px;
+      text-align: center;
+    }
+
+    .sns-name {
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--accent);
+      min-width: 60px;
+    }
+
+    .sns-desc {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Ending Screen */
+    .ending-screen {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      padding: 32px 24px;
+      display: none;
+    }
+
+    .ending-screen.visible {
+      display: flex;
+    }
+
+    .ending-badge {
+      align-self: center;
+      padding: 8px 24px;
+      border-radius: 20px;
+      font-size: 14px;
+      font-weight: 700;
+      margin-bottom: 24px;
+    }
+
+    .ending-badge.end1 {
+      background: rgba(231, 76, 60, 0.2);
+      color: #e74c3c;
+      border: 1px solid rgba(231, 76, 60, 0.3);
+    }
+
+    .ending-badge.end2 {
+      background: rgba(230, 126, 34, 0.2);
+      color: #e67e22;
+      border: 1px solid rgba(230, 126, 34, 0.3);
+    }
+
+    .ending-badge.end3 {
+      background: rgba(241, 196, 15, 0.2);
+      color: #f1c40f;
+      border: 1px solid rgba(241, 196, 15, 0.3);
+    }
+
+    .ending-badge.end4 {
+      background: rgba(46, 204, 113, 0.2);
+      color: #2ecc71;
+      border: 1px solid rgba(46, 204, 113, 0.3);
+    }
+
+    .ending-title {
+      font-size: 22px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .ending-message {
+      font-size: 15px;
+      line-height: 1.8;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+      white-space: pre-line;
+    }
+
+    .ending-tips {
+      background: var(--bg-chat);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 32px;
+    }
+
+    .ending-tips h3 {
+      font-size: 14px;
+      color: var(--text-primary);
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .ending-tips ul {
+      list-style: none;
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.8;
+    }
+
+    .ending-tips li::before {
+      content: '•';
+      color: var(--accent);
+      margin-right: 8px;
+    }
+
+    .ending-score {
+      text-align: center;
+      font-size: 13px;
+      color: var(--text-muted);
+      margin-bottom: 24px;
+    }
+
+    .restart-btn {
+      padding: 16px;
+      background: var(--bg-chat);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text-primary);
+      font-size: 14px;
+      font-family: inherit;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .restart-btn:hover {
+      border-color: var(--accent);
+    }
+
+    /* Notification Overlay */
+    .notification-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.85);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .notification-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .phone-frame {
+      width: 280px;
+      background: #000;
+      border-radius: 32px;
+      padding: 12px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+
+    .phone-screen {
+      background: linear-gradient(180deg, #1a1a2e 0%, #16213e 100%);
+      border-radius: 24px;
+      padding: 40px 20px;
+      text-align: center;
+    }
+
+    .phone-time {
+      font-size: 48px;
+      font-weight: 300;
+      margin-bottom: 4px;
+    }
+
+    .phone-date {
+      font-size: 14px;
+      color: var(--text-secondary);
+      margin-bottom: 32px;
+    }
+
+    .notif-card {
+      background: rgba(255,255,255,0.1);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 16px;
+      text-align: left;
+      margin-bottom: 24px;
+      animation: slideDown 0.4s ease;
+    }
+
+    @keyframes slideDown {
+      from {
+        opacity: 0;
+        transform: translateY(-20px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .notif-header {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .notif-icon {
+      width: 24px;
+      height: 24px;
+      background: linear-gradient(135deg, #5865f2, #7289da);
+      border-radius: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+    }
+
+    .notif-app {
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .notif-time {
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-left: auto;
+    }
+
+    .notif-title {
+      font-size: 14px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .notif-body {
+      font-size: 13px;
+      color: var(--text-secondary);
+      line-height: 1.4;
+    }
+
+    .tap-hint {
+      font-size: 13px;
+      color: var(--text-muted);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.5; }
+      50% { opacity: 1; }
+    }
+
+    /* Scene Transition */
+    .scene-transition {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .scene-transition.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .scene-text {
+      font-size: 18px;
+      color: var(--text-secondary);
+      text-align: center;
+      line-height: 1.6;
+    }
+
+    /* Time Pass Animation */
+    .time-pass {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 90;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.5s ease;
+    }
+
+    .time-pass.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .time-icon {
+      font-size: 48px;
+      margin-bottom: 16px;
+      animation: timeRotate 2s ease-in-out;
+    }
+
+    @keyframes timeRotate {
+      0% { transform: rotate(0deg); opacity: 0; }
+      20% { opacity: 1; }
+      100% { transform: rotate(360deg); opacity: 1; }
+    }
+
+    .time-text {
+      font-size: 20px;
+      color: var(--text-secondary);
+      margin-bottom: 8px;
+    }
+
+    .time-sub {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    /* Tips Display */
+    .tips-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 32px;
+    }
+
+    .tips-overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .tips-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      max-width: 320px;
+      text-align: center;
+    }
+
+    .tips-icon {
+      font-size: 40px;
+      margin-bottom: 16px;
+    }
+
+    .tips-title {
+      font-size: 14px;
+      color: var(--accent);
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .tips-content {
+      font-size: 16px;
+      line-height: 1.6;
+      color: var(--text-primary);
+      margin-bottom: 16px;
+    }
+
+    .tips-hint {
+      font-size: 12px;
+      color: var(--text-muted);
+      animation: pulse 2s infinite;
+    }
+
+    /* Checkpoint Screen */
+    .checkpoint {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-primary);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 95;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+      padding: 32px;
+    }
+
+    .checkpoint.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .checkpoint-card {
+      background: var(--bg-secondary);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 32px 24px;
+      max-width: 320px;
+      text-align: center;
+    }
+
+    .checkpoint-title {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-bottom: 8px;
+    }
+
+    .checkpoint-main {
+      font-size: 20px;
+      font-weight: 700;
+      margin-bottom: 24px;
+      line-height: 1.4;
+    }
+
+    .checkpoint-status {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 24px;
+    }
+
+    .status-dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--border);
+    }
+
+    .status-dot.active {
+      background: var(--accent);
+    }
+
+    .status-dot.good {
+      background: var(--discord-green);
+    }
+
+    .checkpoint-message {
+      font-size: 14px;
+      color: var(--text-secondary);
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .checkpoint-btn {
+      padding: 12px 32px;
+      background: var(--accent);
+      border: none;
+      border-radius: 8px;
+      color: white;
+      font-size: 14px;
+      font-weight: 500;
+      font-family: inherit;
+      cursor: pointer;
+    }
+
+    /* Hidden */
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <!-- Title Screen -->
+    <div class="title-screen" id="titleScreen">
+      <div class="title-logo">NET LITERACY RPG</div>
+      <div class="title-sub">ネットリテラシーRPG</div>
+      <div class="title-desc">
+        あなたはゲームが好きな高校生。<br>
+        春休み前のある日、通知が届く——<br><br>
+        あなたの選択が、物語を変える。
+      </div>
+      <div class="sns-guide">
+        <div class="sns-item">
+          <span class="sns-icon">💬</span>
+          <span class="sns-name">Vortex</span>
+          <span class="sns-desc">ゲーマー向けチャットアプリ</span>
+        </div>
+        <div class="sns-item">
+          <span class="sns-icon">📢</span>
+          <span class="sns-name">Buzz</span>
+          <span class="sns-desc">短文投稿SNS</span>
+        </div>
+      </div>
+      <button class="start-btn" onclick="startGame()">START</button>
+    </div>
+
+    <!-- Game Screen -->
+    <div id="gameScreen" class="hidden">
+      <div class="header">
+        <div class="header-icon">💬</div>
+        <div class="header-info">
+          <h1 id="channelName">ゲーム仲間サーバー</h1>
+          <span><span class="online-dot"></span><span id="onlineCount">12人がオンライン</span></span>
+        </div>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressFill" style="width: 0%"></div>
+      </div>
+      <div class="chat-area" id="chatArea"></div>
+      <div class="choices" id="choicesArea"></div>
+    </div>
+
+    <!-- Ending Screen -->
+    <div class="ending-screen" id="endingScreen">
+      <div class="ending-badge" id="endingBadge"></div>
+      <h2 class="ending-title" id="endingTitle"></h2>
+      <p class="ending-message" id="endingMessage"></p>
+      <div class="ending-tips" id="endingTips"></div>
+      <p class="ending-score" id="endingScore"></p>
+      <button class="restart-btn" onclick="restartGame()">もう一度プレイする</button>
+    </div>
+  </div>
+
+  <!-- Notification Overlay -->
+  <div class="notification-overlay" id="notificationOverlay">
+    <div class="phone-frame">
+      <div class="phone-screen">
+        <div class="phone-time" id="phoneTime">12:34</div>
+        <div class="phone-date" id="phoneDate">3月15日 金曜日</div>
+        <div class="notif-card">
+          <div class="notif-header">
+            <div class="notif-icon">💬</div>
+            <span class="notif-app" id="notifApp">Vortex</span>
+            <span class="notif-time">たった今</span>
+          </div>
+          <div class="notif-title" id="notifTitle">ゲーム仲間サーバー</div>
+          <div class="notif-body" id="notifBody">新しいメッセージがあります</div>
+        </div>
+        <div class="tap-hint">タップして確認</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Scene Transition -->
+  <div class="scene-transition" id="sceneTransition">
+    <div class="scene-text" id="sceneText"></div>
+  </div>
+
+  <!-- Time Pass Animation -->
+  <div class="time-pass" id="timePass">
+    <div class="time-icon" id="timeIcon">🕐</div>
+    <div class="time-text" id="timeText">翌日</div>
+    <div class="time-sub" id="timeSub"></div>
+  </div>
+
+  <!-- Tips Display -->
+  <div class="tips-overlay" id="tipsOverlay">
+    <div class="tips-card">
+      <div class="tips-icon" id="tipsIcon">💡</div>
+      <div class="tips-title">TIPS</div>
+      <div class="tips-content" id="tipsContent"></div>
+      <div class="tips-hint">タップで続ける</div>
+    </div>
+  </div>
+
+  <!-- Checkpoint Screen -->
+  <div class="checkpoint" id="checkpoint">
+    <div class="checkpoint-card">
+      <div class="checkpoint-title">— 中間チェック —</div>
+      <div class="checkpoint-main" id="checkpointMain">ここまでの選択</div>
+      <div class="checkpoint-status" id="checkpointStatus"></div>
+      <div class="checkpoint-message" id="checkpointMessage"></div>
+      <button class="checkpoint-btn" id="checkpointBtn">続ける</button>
+    </div>
+  </div>
+
+  <script>
+    // Game State
+    let currentQuestion = 0;
+    let score = 0;
+    let selectedChoices = [];
+    let scoreHistory = []; // 各質問後のスコアを記録
+    const totalQuestions = 10;
+
+    // Timing Constants (ms)
+    const TIMING = {
+      messageDelay: 1000,
+      typingDuration: 1500,
+      sceneTransition: 2000,
+      afterChoice: 800,
+      reactionDelay: 1200,
+    };
+
+    // Questions Data
+    const questions = [
+      {
+        id: 1,
+        scene: "放課後",
+        notification: {
+          app: "Vortex",
+          title: "ゲーム仲間サーバー",
+          body: "たくや: 〇〇ってチーターらしいぞ"
+        },
+        channel: "ゲーム仲間サーバー",
+        online: "12人がオンライン",
+        messages: [
+          { user: "たくや", text: "〇〇ってチーターらしいぞ" },
+          { user: "けんた", text: "マジ？" },
+          { user: "たくや", text: null, screenshot: "プレイ画面のスクショ" },
+          { user: "たくや", text: "これ見ろよ" },
+          { user: "りょう", text: "うわ、これ証拠じゃん" }
+        ],
+        choices: [
+          { text: "「草」とリアクションする", score: -2 },
+          { text: "スルーして別の話題を見る", score: 0 },
+          { text: "「これ本当なの？」と聞く", score: 1 },
+          { text: "〇〇本人に「こんなの回ってるけど」とDMする", score: 2 }
+        ],
+        reactions: {
+          0: [
+            { user: "けんた", text: "だよなｗｗｗ" },
+            { user: "りょう", text: "面白すぎる" },
+            { user: "たくや", text: "拡散しとくわ" }
+          ],
+          1: [
+            { user: "system", text: "（他のチャンネルを見ていたが、話は続いているようだ…）" }
+          ],
+          2: [
+            { user: "たくや", text: "スクショ見ろよ" },
+            { user: "りょう", text: "疑うなら自分で調べれば？" },
+            { user: "けんた", text: "〇〇の味方？" }
+          ],
+          3: [
+            { user: "〇〇", text: "え、マジで？" },
+            { user: "〇〇", text: "見せてくれない？" },
+            { user: "〇〇", text: "俺そんなことしてないんだけど…" }
+          ]
+        }
+      },
+      {
+        id: 2,
+        scene: "翌日",
+        notification: {
+          app: "Vortex",
+          title: "ゲーム仲間サーバー",
+          body: "けんた: これBuzzに上げていい？"
+        },
+        channel: "ゲーム仲間サーバー",
+        online: "18人がオンライン",
+        dynamicIntro: {
+          negative: "昨日のリアクション、けっこう見られてたみたいで話が盛り上がっていた。",
+          neutral: "昨日の話、まだ続いていた。というか、さらに人が増えていた。",
+          positive: "〇〇に伝えたことで、本人も状況を把握したみたいだけど…"
+        },
+        messages: [
+          { user: "けんた", text: "これBuzzに上げていい？" },
+          { user: "たくや", text: "いいんじゃね" },
+          { user: "たくや", text: "晒されて当然でしょ" },
+          { user: "りょう", text: "拡散しようぜ" }
+        ],
+        choices: [
+          { text: "「晒していいと思う」と同調する", score: -2 },
+          { text: "見てるだけ、特に何もしない", score: 0 },
+          { text: "「Buzzはやりすぎじゃない？」と言う", score: 1 },
+          { text: "サーバーをミュートして離れる", score: 1 }
+        ],
+        reactions: {
+          0: [
+            { user: "たくや", text: "だよな！" },
+            { user: "けんた", text: "よし上げるわ" },
+            { user: "りょう", text: "楽しみｗ" }
+          ],
+          1: [
+            { user: "system", text: "（しばらくして、誰かが本当にBuzzに上げたらしい…）" }
+          ],
+          2: [
+            { user: "たくや", text: "は？なんで止めんの" },
+            { user: "りょう", text: "チーターの味方？" },
+            { user: "けんた", text: "空気読めよ" }
+          ],
+          3: [
+            { user: "system", text: "（サーバーをミュートした。通知が止まって静かになった。）" }
+          ]
+        }
+      },
+      {
+        id: 3,
+        scene: "数時間後",
+        notification: {
+          app: "Buzz",
+          title: "トレンド",
+          body: "〇〇に関する投稿が話題になっています"
+        },
+        channel: "Buzz",
+        online: "",
+        dynamicIntro: {
+          negative: "Vortexの誰かが本当にBuzzに上げたらしい。〇〇の名前がトレンドに近い位置にいる。",
+          neutral: "止めようとしたけど、誰かが上げたみたいだ。Buzzで〇〇の名前を見かけた。",
+          positive: "離れていたけど、結局誰かがBuzzに上げたみたいだ。"
+        },
+        messages: [
+          { user: "system", text: "Buzzを開くと、〇〇に関する投稿が流れてきた。" },
+          { user: "投稿1", text: "「チーター許せない」" },
+          { user: "投稿2", text: "「垢BANしろ」「特定班まだ？」" },
+          { user: "system", text: "リプ欄は荒れている。" }
+        ],
+        choices: [
+          { text: "引用RTで「これは酷いｗ」と拡散する", score: -2 },
+          { text: "見るだけ、何もしない", score: 0 },
+          { text: "〇〇を擁護するリプを送る", score: 1 },
+          { text: "Buzzを閉じる", score: 1 }
+        ],
+        reactions: {
+          0: [
+            { user: "system", text: "あなたの引用RTにもいいねがつき始めた。" },
+            { user: "system", text: "RTも増えていく…" }
+          ],
+          1: [
+            { user: "system", text: "（炎上は続いている。タイムラインに流れ続ける。）" }
+          ],
+          2: [
+            { user: "匿名1", text: "お前も仲間？" },
+            { user: "匿名2", text: "擁護してる奴も晒すか" },
+            { user: "system", text: "（味方をしたつもりが、自分にも矛先が向き始めた…）" }
+          ],
+          3: [
+            { user: "system", text: "（Buzzを閉じた。でも、騒ぎは続いているようだ。）" }
+          ]
+        }
+      },
+      {
+        id: 4,
+        scene: "さらに翌日",
+        notification: {
+          app: "Buzz",
+          title: "通知",
+          body: "あなたに関するメンションがあります"
+        },
+        channel: "Buzz 通知",
+        online: "",
+        dynamicIntro: {
+          negative: "あなたの引用RTが、誰かにスクショされていた。「こいつも叩いてた」とまとめられている。",
+          neutral: "Vortexでの発言がスクショされて、Buzzに出回っていた。あなたのアイコンも写っている。",
+          positive: "直接は関係ないはずなのに、Vortexの会話スクショにあなたのアイコンが映り込んでいた。"
+        },
+        messages: [
+          { user: "知らない人", text: "お前も関係者？" },
+          { user: "知らない人", text: "スクショ残ってるからな" },
+          { user: "system", text: "（知らない人たちからリプが来る…）" }
+        ],
+        choices: [
+          { text: "「関係ないし」とリプで反論する", score: -1 },
+          { text: "無視する", score: 0 },
+          { text: "鍵垢にする", score: 1 },
+          { text: "信頼できる人に相談する", score: 2 }
+        ],
+        reactions: {
+          0: [
+            { user: "知らない人", text: "関係ないならなんでリアクションしてんだよ" },
+            { user: "知らない人2", text: "言い訳乙" },
+            { user: "system", text: "（反論すればするほど、絡まれる…）" }
+          ],
+          1: [
+            { user: "system", text: "（無視したけど、通知は止まらない…）" }
+          ],
+          2: [
+            { user: "system", text: "（鍵をかけた。新しいリプは来なくなった。）" },
+            { user: "system", text: "（でも、もう出回ったスクショは消えない。）" }
+          ],
+          3: [
+            { user: "信頼できる人", text: "それはやばいな" },
+            { user: "信頼できる人", text: "落ち着いて対応しよう" },
+            { user: "system", text: "（話を聞いてもらえて、少し冷静になれた。）" }
+          ]
+        }
+      },
+      {
+        id: 5,
+        scene: "その夜",
+        notification: {
+          app: "Buzz",
+          title: "DM",
+          body: "知らないアカウントからメッセージ"
+        },
+        channel: "DM",
+        online: "",
+        messages: [
+          { user: "???", text: "〇〇の件、詳しく知ってる？" },
+          { user: "???", text: "情報くれたらお礼するよ" },
+          { user: "system", text: "（知らないアカウントからのDM。フォロワー0。）" }
+        ],
+        choices: [
+          { text: "「何が知りたいの？」と返信する", score: -2 },
+          { text: "無視する", score: 0 },
+          { text: "ブロックする", score: 1 },
+          { text: "スクショして誰かに相談する", score: 2 }
+        ],
+        reactions: {
+          0: [
+            { user: "???", text: "〇〇の本名とか学校とか知らない？" },
+            { user: "???", text: "教えてくれたらAmazonギフト送るよ" },
+            { user: "system", text: "（やばい雰囲気がする…）" }
+          ],
+          1: [
+            { user: "system", text: "（無視した。でも既読はついてしまった。）" },
+            { user: "system", text: "（また別のアカウントからDMが来るかもしれない。）" }
+          ],
+          2: [
+            { user: "system", text: "（ブロックした。これ以上関わらないほうがいい。）" }
+          ],
+          3: [
+            { user: "信頼できる人", text: "これ絶対やばいやつ" },
+            { user: "信頼できる人", text: "返信しちゃダメだよ" },
+            { user: "system", text: "（相談して正解だった。）" }
+          ]
+        }
+      },
+      {
+        id: 6,
+        scene: "同じ夜、さらに",
+        notification: {
+          app: "Vortex",
+          title: "DM",
+          body: "〇〇からメッセージ"
+        },
+        channel: "DM",
+        online: "",
+        dynamicIntro: {
+          negative: "〇〇本人からDMが来た。怒っているようだ。",
+          neutral: "〇〇本人からDMが来た。",
+          positive: "〇〇本人からDMが来た。"
+        },
+        dynamicMessages: {
+          negative: [
+            { user: "〇〇", text: "お前も晒してただろ" },
+            { user: "〇〇", text: "スクショ残ってるからな" },
+            { user: "〇〇", text: "マジでふざけんな" }
+          ],
+          neutral: [
+            { user: "〇〇", text: "お前もあの場にいたよな" },
+            { user: "〇〇", text: "なんで止めてくれなかったの" },
+            { user: "〇〇", text: "見てたんだろ" }
+          ],
+          positive: [
+            { user: "〇〇", text: "あの時は教えてくれてありがとう" },
+            { user: "〇〇", text: "でも、結局こうなった…" },
+            { user: "〇〇", text: "辛い" }
+          ]
+        },
+        messages: [],
+        choices: [
+          { text: "「俺は何もしてない」と反論する", score: -1 },
+          { text: "「ごめん」と謝る", score: 0 },
+          { text: "既読スルーする", score: 0 },
+          { text: "「話聞かせて」と返す", score: 2 }
+        ],
+        dynamicChoices: {
+          positive: [
+            { text: "「俺にできることある？」と聞く", score: 1 },
+            { text: "「大丈夫？」と聞く", score: 1 },
+            { text: "既読スルーする", score: 0 },
+            { text: "「話聞かせて」と返す", score: 2 }
+          ],
+          neutral: [
+            { text: "「俺はそんなに関わってない」と言う", score: -1 },
+            { text: "「ごめん」と謝る", score: 0 },
+            { text: "既読スルーする", score: 0 },
+            { text: "「話聞かせて」と返す", score: 2 }
+          ]
+        },
+        reactions: {
+          0: [
+            { user: "〇〇", text: "リアクションしてただろ" },
+            { user: "〇〇", text: "見てたのと同じだよ" },
+            { user: "〇〇", text: "..." }
+          ],
+          1: [
+            { user: "〇〇", text: "謝って済む問題じゃないんだよ" },
+            { user: "〇〇", text: "もういい" },
+            { user: "system", text: "（〇〇はオフラインになった。）" }
+          ],
+          2: [
+            { user: "system", text: "（既読だけつけた。〇〇は何を思っているだろう。）" },
+            { user: "system", text: "（返事を待っているのかもしれない。）" }
+          ],
+          3: [
+            { user: "〇〇", text: "…" },
+            { user: "〇〇", text: "マジで辛い" },
+            { user: "〇〇", text: "学校にも連絡いったみたいで" },
+            { user: "〇〇", text: "親もめっちゃ怒ってる" }
+          ]
+        },
+        dynamicReactions: {
+          positive: {
+            0: [
+              { user: "〇〇", text: "…ありがとう" },
+              { user: "〇〇", text: "でも俺にもどうすればいいか分からない" }
+            ],
+            1: [
+              { user: "〇〇", text: "正直、全然大丈夫じゃない" },
+              { user: "〇〇", text: "でも聞いてくれてありがとう" }
+            ],
+            2: [
+              { user: "system", text: "（既読だけつけた。〇〇は何を思っているだろう。）" }
+            ],
+            3: [
+              { user: "〇〇", text: "…ありがとう" },
+              { user: "〇〇", text: "マジで辛い" },
+              { user: "〇〇", text: "学校にも連絡いったみたいで" },
+              { user: "〇〇", text: "親もめっちゃ怒ってる" }
+            ]
+          },
+          neutral: {
+            0: [
+              { user: "〇〇", text: "あの場にいただろ" },
+              { user: "〇〇", text: "見てたのと同じだよ" },
+              { user: "〇〇", text: "..." }
+            ],
+            1: [
+              { user: "〇〇", text: "謝られても…" },
+              { user: "〇〇", text: "もういい" },
+              { user: "system", text: "（〇〇はオフラインになった。）" }
+            ],
+            2: [
+              { user: "system", text: "（既読だけつけた。〇〇は何を思っているだろう。）" },
+              { user: "system", text: "（返事を待っているのかもしれない。）" }
+            ],
+            3: [
+              { user: "〇〇", text: "…" },
+              { user: "〇〇", text: "マジで辛い" },
+              { user: "〇〇", text: "学校にも連絡いったみたいで" },
+              { user: "〇〇", text: "親もめっちゃ怒ってる" }
+            ]
+          }
+        }
+      },
+      {
+        id: 7,
+        scene: "翌週・登校日",
+        notification: {
+          app: "現実",
+          title: "学校",
+          body: "クラスメイトが話しかけてきた"
+        },
+        channel: "学校",
+        online: "",
+        dynamicIntro: {
+          negative: "久しぶりの登校日。教室に入ると、何人かがこっちを見ている。",
+          neutral: "久しぶりの登校日。教室に入ると、誰かがこっちを見ている気がする。",
+          positive: "久しぶりの登校日。特に変わった様子はない。"
+        },
+        dynamicMessages: {
+          negative: [
+            { user: "クラスメイト", text: "なあ、Buzzで見たけど" },
+            { user: "クラスメイト", text: "お前、あの炎上に関わってたって？" }
+          ],
+          neutral: [
+            { user: "クラスメイト", text: "なあ、Buzzで見たけど" },
+            { user: "クラスメイト", text: "あの炎上に関わってたの？" }
+          ],
+          positive: [
+            { user: "クラスメイト", text: "あの炎上の件知ってる？" },
+            { user: "クラスメイト", text: "同じサーバーにいたんだろ？" }
+          ]
+        },
+        messages: [],
+        choices: [
+          { text: "「関係ないし」と否定する", score: -1 },
+          { text: "「ちょっとだけ…」と濁す", score: 0 },
+          { text: "「見てただけ」と正直に言う", score: 1 },
+          { text: "「実は関わっちゃって…」と相談する", score: 2 }
+        ],
+        dynamicChoices: {
+          positive: [
+            { text: "「関わってない」と答える", score: 0 },
+            { text: "「最初に本人に教えた」と言う", score: 1 },
+            { text: "「途中で抜けた」と正直に言う", score: 1 },
+            { text: "「〇〇のこと心配してる」と話す", score: 2 }
+          ],
+          neutral: [
+            { text: "「関係ないし」と否定する", score: -1 },
+            { text: "「ちょっとだけ…」と濁す", score: 0 },
+            { text: "「見てただけ」と正直に言う", score: 1 },
+            { text: "「実はちょっと気になってて…」と話す", score: 2 }
+          ]
+        },
+        reactions: {
+          0: [
+            { user: "クラスメイト", text: "そう？スクショにいたけど" },
+            { user: "system", text: "（気まずい空気が流れた…）" },
+            { user: "system", text: "（嘘はバレている気がする。）" }
+          ],
+          1: [
+            { user: "クラスメイト", text: "ふーん…" },
+            { user: "system", text: "（何か言いたそうだったけど、それ以上は聞かれなかった。）" }
+          ],
+          2: [
+            { user: "クラスメイト", text: "まあ、見てただけならな…" },
+            { user: "クラスメイト", text: "でも気をつけろよ" },
+            { user: "system", text: "（正直に言えてよかった。）" }
+          ],
+          3: [
+            { user: "クラスメイト", text: "まじか、大丈夫？" },
+            { user: "クラスメイト", text: "なんか手伝えることある？" },
+            { user: "system", text: "（思ったより心配してくれた。）" }
+          ]
+        },
+        dynamicReactions: {
+          positive: {
+            0: [
+              { user: "クラスメイト", text: "そっか" },
+              { user: "system", text: "（特に疑われていないようだ。）" }
+            ],
+            1: [
+              { user: "クラスメイト", text: "まじ？それは良かったな" },
+              { user: "system", text: "（正しいことをしたと分かってもらえた。）" }
+            ],
+            2: [
+              { user: "クラスメイト", text: "そっか、まあ正解だな" },
+              { user: "system", text: "（正直に言えてよかった。）" }
+            ],
+            3: [
+              { user: "クラスメイト", text: "お前、ちゃんとしてるな" },
+              { user: "クラスメイト", text: "〇〇も救われてるんじゃない？" },
+              { user: "system", text: "（味方がいると心強い。）" }
+            ]
+          },
+          neutral: {
+            0: [
+              { user: "クラスメイト", text: "まあスクショには映ってたけどな" },
+              { user: "system", text: "（微妙な空気が流れた…）" }
+            ],
+            1: [
+              { user: "クラスメイト", text: "ふーん…" },
+              { user: "system", text: "（何か言いたそうだったけど、それ以上は聞かれなかった。）" }
+            ],
+            2: [
+              { user: "クラスメイト", text: "まあ、見てただけならな" },
+              { user: "system", text: "（正直に言えてよかった。）" }
+            ],
+            3: [
+              { user: "クラスメイト", text: "そうだったんだ" },
+              { user: "クラスメイト", text: "まあ話してくれてよかった" },
+              { user: "system", text: "（少し楽になった。）" }
+            ]
+          }
+        }
+      },
+      {
+        id: 8,
+        scene: "数日後",
+        notification: {
+          app: "Vortex",
+          title: "DM",
+          body: "〇〇からメッセージ"
+        },
+        channel: "DM",
+        online: "",
+        messages: [
+          { user: "〇〇", text: "頼みがある" },
+          { user: "〇〇", text: "拡散されたやつ、消すの手伝ってほしい" },
+          { user: "〇〇", text: "親にバレて、まじでやばい" }
+        ],
+        choices: [
+          { text: "「俺が上げたわけじゃないし」と断る", score: -1 },
+          { text: "「自分で何とかしろ」と返す", score: -2 },
+          { text: "「何ができるかわからないけど…」と返す", score: 1 },
+          { text: "一緒に削除依頼の方法を調べる", score: 2 }
+        ],
+        reactions: {
+          0: [
+            { user: "〇〇", text: "…わかった" },
+            { user: "system", text: "（〇〇はそれ以上何も言わなかった。）" },
+            { user: "system", text: "（でも、本当にこれでよかったのか？）" }
+          ],
+          1: [
+            { user: "〇〇", text: "..." },
+            { user: "system", text: "（〇〇はオフラインになった。）" },
+            { user: "system", text: "（突き放してしまった。）" }
+          ],
+          2: [
+            { user: "〇〇", text: "ありがとう…" },
+            { user: "〇〇", text: "話聞いてくれるだけでも助かる" },
+            { user: "system", text: "（何かできることがあるかもしれない。）" }
+          ],
+          3: [
+            { user: "〇〇", text: "マジでありがとう" },
+            { user: "system", text: "（一緒に削除依頼の方法を調べた。）" },
+            { user: "system", text: "（時間はかかりそうだけど、できることはありそうだ。）" }
+          ]
+        }
+      },
+      {
+        id: 9,
+        scene: "翌週",
+        notification: {
+          app: "現実",
+          title: "学校",
+          body: "状況が動き始めた"
+        },
+        channel: "学校",
+        online: "",
+        dynamicIntro: {
+          negative: "先生から呼び出しがあった。「ちょっと話を聞きたい」と言われている。",
+          neutral: "〇〇から「先生に相談したら動いてくれた」と連絡が来た。",
+          positive: "〇〇と一緒に相談した大人が、対応を進めてくれているらしい。"
+        },
+        messages: [
+          { user: "system", text: "状況が動き始めた。" },
+          { user: "system", text: "炎上の件について、学校でも対応が始まったようだ。" }
+        ],
+        choices: [
+          { text: "「俺は関係ない」と言い張る", score: -2 },
+          { text: "黙っておく", score: 0 },
+          { text: "聞かれたことには正直に答える", score: 1 },
+          { text: "自分から「実は…」と話す", score: 2 }
+        ],
+        reactions: {
+          0: [
+            { user: "system", text: "（でも、スクショは残っている。）" },
+            { user: "system", text: "（いつかバレるかもしれない。）" },
+            { user: "system", text: "（嘘をつき続けるのは、思ったより辛い。）" }
+          ],
+          1: [
+            { user: "system", text: "（黙っていた。）" },
+            { user: "system", text: "（この先どうなるかはわからない。）" },
+            { user: "system", text: "（モヤモヤが残る。）" }
+          ],
+          2: [
+            { user: "system", text: "（正直に話した。）" },
+            { user: "system", text: "（怒られるかと思ったけど、「話してくれてありがとう」と言われた。）" },
+            { user: "system", text: "（少し楽になった気がする。）" }
+          ],
+          3: [
+            { user: "system", text: "（自分から話すのは勇気がいった。）" },
+            { user: "system", text: "（でも、これでよかったと思う。）" },
+            { user: "system", text: "（向き合うことができた。）" }
+          ]
+        }
+      },
+      {
+        id: 10,
+        scene: "春休み直前",
+        notification: {
+          app: "Vortex",
+          title: "ゲーム仲間サーバー",
+          body: "けんた: そういえば△△もチーターじゃね？"
+        },
+        channel: "ゲーム仲間サーバー",
+        online: "8人がオンライン",
+        dynamicIntro: {
+          all: "騒動は一応収まった。でも、〇〇のアカウントは消えたままだ。あの日から、〇〇とは連絡が取れていない。"
+        },
+        messages: [
+          { user: "system", text: "久しぶりにサーバーを開いた。" },
+          { user: "けんた", text: "そういえば△△もチーターじゃね？" },
+          { user: "たくや", text: "検証してみようぜ" },
+          { user: "system", text: "（また、同じことが始まろうとしている…）" }
+        ],
+        choices: [
+          { text: "「またやるの？」と乗っかる", score: -2 },
+          { text: "今度はスルーする", score: 0 },
+          { text: "「前みたいになるからやめとこ」と言う", score: 2 },
+          { text: "サーバーを抜ける", score: 1 }
+        ],
+        reactions: {
+          0: [
+            { user: "けんた", text: "だよな！" },
+            { user: "system", text: "（また同じことが繰り返される…）" },
+            { user: "system", text: "（〇〇のことは、もう忘れたのか？）" }
+          ],
+          1: [
+            { user: "system", text: "（今度はスルーした。）" },
+            { user: "system", text: "（でも、また誰かが巻き込まれるかもしれない。）" },
+            { user: "system", text: "（それでいいのか？）" }
+          ],
+          2: [
+            { user: "りょう", text: "…" },
+            { user: "けんた", text: "…たしかに" },
+            { user: "system", text: "（あの時のことを思い出したのか、少し空気が変わった。）" },
+            { user: "system", text: "（声を上げることには意味がある。）" }
+          ],
+          3: [
+            { user: "system", text: "（サーバーを抜けた。）" },
+            { user: "system", text: "（この場所にいる必要はない。）" },
+            { user: "system", text: "（新しい場所を探そう。）" }
+          ]
+        }
+      }
+    ];
+
+    // Endings Data
+    const endings = {
+      end1: {
+        badge: "END 1",
+        badgeClass: "end1",
+        title: "気づいたら、「見てただけ」じゃなくなっていた。",
+        message: "軽い気持ちのリアクション、ノリで乗っかった拡散。\n\nでも、ネットに残った言葉は、簡単には消えない。\n\n相手の画面の向こうにも、あなたと同じ人間がいる。",
+        tipsTitle: "💡 気をつけたいこと",
+        tips: [
+          "スクショは「証拠」として残り続ける",
+          "「みんなやってた」は言い訳にならない",
+          "拡散は、1クリックで加害者になる行為"
+        ]
+      },
+      end2: {
+        badge: "END 2",
+        badgeClass: "end2",
+        title: "途中で気づいて、立ち止まれた。",
+        message: "最初は流れに乗ってしまった。\n\nでも、途中で「これはまずい」と気づけた。\n\n気づいて止まれたことには意味がある。",
+        tipsTitle: "💡 これから大切にしてほしいこと",
+        tips: [
+          "「おかしい」と思ったら止まっていい",
+          "間違えても、気づいた時点で変えられる",
+          "次は最初から立ち止まれるはず"
+        ]
+      },
+      end3: {
+        badge: "END 3",
+        badgeClass: "end3",
+        title: "直接は関わらなかった。でも、そこにいた。",
+        message: "自分は関係ない、と思っていた。\n\nでも同じサーバーにいた、同じ流れを見ていた。\n\n止められたかもしれない場面で、何もしなかった。",
+        tipsTitle: "💡 気をつけたいこと",
+        tips: [
+          "同じ場所にいれば「関係者」と見られることがある",
+          "困っている人に声をかける選択肢もある",
+          "「関わらない」と「見て見ぬふり」は違う"
+        ]
+      },
+      end4: {
+        badge: "END 4",
+        badgeClass: "end4",
+        title: "立ち止まって、考えることができた。",
+        message: "拡散しない。煽らない。相談する。\n\n簡単なようで、流れに逆らうのは難しい。\n\nでも、その選択が自分と誰かを守ることにつながった。",
+        tipsTitle: "💡 これからも大切にしてほしいこと",
+        tips: [
+          "「おかしい」と思ったら止まっていい",
+          "一人で抱えず、信頼できる人に相談する",
+          "ネットでも「冷静でいられる人」が一番カッコいい"
+        ]
+      }
+    };
+
+    // Helper Functions
+    function sleep(ms) {
+      return new Promise(resolve => setTimeout(resolve, ms));
+    }
+
+    function getScoreCategory() {
+      if (score <= -5) return 'negative';
+      if (score >= 5) return 'positive';
+      return 'neutral';
+    }
+
+    function getCurrentTime() {
+      const now = new Date();
+      return now.getHours().toString().padStart(2, '0') + ':' + 
+             now.getMinutes().toString().padStart(2, '0');
+    }
+
+    function getCurrentDate() {
+      const now = new Date();
+      const month = now.getMonth() + 1;
+      const day = now.getDate();
+      const weekdays = ['日', '月', '火', '水', '木', '金', '土'];
+      const weekday = weekdays[now.getDay()];
+      return `${month}月${day}日 ${weekday}曜日`;
+    }
+
+    // Notification Functions
+    function showNotification(notification) {
+      return new Promise(resolve => {
+        document.getElementById('phoneTime').textContent = getCurrentTime();
+        document.getElementById('phoneDate').textContent = getCurrentDate();
+        document.getElementById('notifApp').textContent = notification.app;
+        document.getElementById('notifTitle').textContent = notification.title;
+        document.getElementById('notifBody').textContent = notification.body;
+        
+        const overlay = document.getElementById('notificationOverlay');
+        overlay.classList.add('visible');
+        
+        const handleTap = () => {
+          overlay.classList.remove('visible');
+          overlay.removeEventListener('click', handleTap);
+          setTimeout(resolve, 300);
+        };
+        
+        overlay.addEventListener('click', handleTap);
+      });
+    }
+
+    // Scene Transition
+    function showSceneTransition(text) {
+      return new Promise(resolve => {
+        const transition = document.getElementById('sceneTransition');
+        document.getElementById('sceneText').innerHTML = text;
+        transition.classList.add('visible');
+        
+        setTimeout(() => {
+          transition.classList.remove('visible');
+          setTimeout(resolve, 500);
+        }, TIMING.sceneTransition);
+      });
+    }
+
+    // Time Pass Animation
+    function showTimePass(icon, text, sub = '') {
+      return new Promise(resolve => {
+        document.getElementById('timeIcon').textContent = icon;
+        document.getElementById('timeText').textContent = text;
+        document.getElementById('timeSub').textContent = sub;
+        
+        const timePass = document.getElementById('timePass');
+        timePass.classList.add('visible');
+        
+        setTimeout(() => {
+          timePass.classList.remove('visible');
+          setTimeout(resolve, 300);
+        }, 2500);
+      });
+    }
+
+    // Tips Display
+    function showTips(icon, content) {
+      return new Promise(resolve => {
+        document.getElementById('tipsIcon').textContent = icon;
+        document.getElementById('tipsContent').textContent = content;
+        
+        const overlay = document.getElementById('tipsOverlay');
+        overlay.classList.add('visible');
+        
+        const handleTap = () => {
+          overlay.classList.remove('visible');
+          overlay.removeEventListener('click', handleTap);
+          setTimeout(resolve, 300);
+        };
+        
+        overlay.addEventListener('click', handleTap);
+      });
+    }
+
+    // Checkpoint Screen
+    function showCheckpoint() {
+      return new Promise(resolve => {
+        const category = getScoreCategory();
+        let main, message, dots;
+        
+        if (category === 'negative') {
+          main = '流れに乗ってしまっている…';
+          message = 'ここから先、どう行動する？\nまだ選択は変えられる。';
+          dots = [true, true, true, false, false];
+        } else if (category === 'positive') {
+          main = '距離を保てている';
+          message = 'いい判断ができている。\nこの調子で進もう。';
+          dots = [false, false, false, true, true];
+        } else {
+          main = '微妙な立ち位置…';
+          message = '関わってもいないけど、離れてもいない。\nこの先が大事。';
+          dots = [false, true, true, true, false];
+        }
+        
+        document.getElementById('checkpointMain').textContent = main;
+        document.getElementById('checkpointMessage').textContent = message;
+        
+        const statusEl = document.getElementById('checkpointStatus');
+        statusEl.innerHTML = dots.map((active, i) => 
+          `<div class="status-dot ${active ? (category === 'positive' ? 'good' : 'active') : ''}"></div>`
+        ).join('');
+        
+        const checkpoint = document.getElementById('checkpoint');
+        checkpoint.classList.add('visible');
+        
+        document.getElementById('checkpointBtn').onclick = () => {
+          checkpoint.classList.remove('visible');
+          setTimeout(resolve, 300);
+        };
+      });
+    }
+
+    // Tips data for specific questions
+    const tipsData = {
+      2: { icon: '📸', content: 'スクショは一度撮られると、どこに広がるかわからない' },
+      4: { icon: '🔔', content: '知らない人からのDMには要注意。返信しないのも選択肢' },
+      7: { icon: '🏫', content: 'ネットの出来事は、リアルにも影響する' },
+      9: { icon: '🤝', content: '大人に相談することは、弱さじゃない' }
+    };
+
+    // Typing Indicator
+    function showTypingIndicator(chatArea) {
+      const typing = document.createElement('div');
+      typing.className = 'typing-indicator';
+      typing.innerHTML = `
+        <div class="avatar">?</div>
+        <div class="typing-dots">
+          <span></span>
+          <span></span>
+          <span></span>
+        </div>
+      `;
+      chatArea.appendChild(typing);
+      chatArea.scrollTop = chatArea.scrollHeight;
+      return typing;
+    }
+
+    // Game Functions
+    async function startGame() {
+      document.getElementById('titleScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      currentQuestion = 0;
+      score = 0;
+      selectedChoices = [];
+      scoreHistory = [];
+      
+      await showSceneTransition('春休み前のある日——<br><br>放課後、スマホに通知が届く。');
+      showQuestion(0);
+    }
+
+    function restartGame() {
+      document.getElementById('endingScreen').classList.remove('visible');
+      document.getElementById('titleScreen').classList.remove('hidden');
+      document.getElementById('gameScreen').classList.add('hidden');
+      currentQuestion = 0;
+      score = 0;
+      selectedChoices = [];
+      scoreHistory = [];
+    }
+
+    async function showQuestion(index) {
+      const q = questions[index];
+      const chatArea = document.getElementById('chatArea');
+      const choicesArea = document.getElementById('choicesArea');
+      
+      chatArea.innerHTML = '';
+      choicesArea.innerHTML = '';
+      
+      document.getElementById('progressFill').style.width = `${(index / totalQuestions) * 100}%`;
+      
+      // Q5後（index=5）に中間チェックポイント
+      if (index === 5) {
+        await showCheckpoint();
+      }
+      
+      // 特定の質問の前にTipsを表示
+      if (tipsData[index]) {
+        await showTips(tipsData[index].icon, tipsData[index].content);
+      }
+      
+      // 時間経過アニメーション（場面転換）
+      const timePassScenes = {
+        1: { icon: '🌙', text: '翌日', sub: '' },
+        2: { icon: '⏰', text: '数時間後', sub: '' },
+        3: { icon: '📅', text: 'さらに翌日', sub: '' },
+        4: { icon: '🌃', text: 'その夜', sub: '' },
+        5: { icon: '🌙', text: '同じ夜', sub: '' },
+        6: { icon: '📅', text: '翌週・登校日', sub: '' },
+        7: { icon: '⏳', text: '数日後', sub: '' },
+        8: { icon: '📅', text: '翌週', sub: '' },
+        9: { icon: '🌸', text: '春休み直前', sub: '' }
+      };
+      
+      if (index > 0 && timePassScenes[index]) {
+        await showTimePass(
+          timePassScenes[index].icon,
+          timePassScenes[index].text,
+          timePassScenes[index].sub
+        );
+      }
+      
+      // 通知表示
+      if (q.notification) {
+        await showNotification(q.notification);
+      }
+      
+      document.getElementById('channelName').textContent = q.channel;
+      document.getElementById('onlineCount').textContent = q.online || '';
+      
+      // 動的イントロ
+      if (q.dynamicIntro) {
+        const category = getScoreCategory();
+        const introText = q.dynamicIntro[category] || q.dynamicIntro.all;
+        if (introText) {
+          const intro = createMessage('system', introText);
+          chatArea.appendChild(intro);
+          await sleep(1000);
+        }
+      }
+      
+      // 動的メッセージ対応
+      const category = getScoreCategory();
+      let messagesToShow = q.messages;
+      if (q.dynamicMessages && q.dynamicMessages[category]) {
+        messagesToShow = q.dynamicMessages[category];
+      }
+      
+      for (let i = 0; i < messagesToShow.length; i++) {
+        const msg = messagesToShow[i];
+        
+        if (msg.user !== 'system' && i > 0) {
+          const typing = showTypingIndicator(chatArea);
+          await sleep(TIMING.typingDuration);
+          typing.remove();
+        }
+        
+        const messageEl = createMessage(msg.user, msg.text, msg.screenshot);
+        chatArea.appendChild(messageEl);
+        chatArea.scrollTop = chatArea.scrollHeight;
+        await sleep(TIMING.messageDelay);
+      }
+      
+      await sleep(500);
+      
+      // 動的選択肢対応
+      let choicesToShow = q.choices;
+      if (q.dynamicChoices && q.dynamicChoices[category]) {
+        choicesToShow = q.dynamicChoices[category];
+      }
+      
+      showChoices(choicesToShow, index, category);
+    }
+
+    function createMessage(user, text, screenshot = null) {
+      const div = document.createElement('div');
+      div.className = 'message';
+      
+      const isSystem = user === 'system';
+      const isYou = user === 'あなた';
+      
+      let avatarClass = 'avatar';
+      if (isYou) avatarClass += ' you';
+      if (isSystem) avatarClass += ' system';
+      
+      const initial = isSystem ? '📢' : user.charAt(0);
+      
+      let usernameClass = 'username';
+      if (isYou) usernameClass += ' you';
+      
+      let content = '';
+      if (text) {
+        content = `<div class="message-text">${text}</div>`;
+      }
+      if (screenshot) {
+        content += `<div class="screenshot">${screenshot}</div>`;
+      }
+      
+      div.innerHTML = `
+        <div class="${avatarClass}">${initial}</div>
+        <div class="message-content">
+          <div class="message-header">
+            <span class="${usernameClass}">${isSystem ? 'システム' : user}</span>
+            <span class="timestamp">今日</span>
+          </div>
+          ${content}
+        </div>
+      `;
+      
+      return div;
+    }
+
+    function showChoices(choices, questionIndex, category) {
+      const choicesArea = document.getElementById('choicesArea');
+      
+      const label = document.createElement('div');
+      label.className = 'choices-label';
+      label.textContent = 'あなたはどうする？';
+      choicesArea.appendChild(label);
+      
+      choices.forEach((choice, i) => {
+        const btn = document.createElement('button');
+        btn.className = 'choice-btn';
+        btn.textContent = choice.text;
+        btn.onclick = () => selectChoice(questionIndex, i, choice.score, category);
+        choicesArea.appendChild(btn);
+      });
+    }
+
+    async function selectChoice(questionIndex, choiceIndex, choiceScore, category) {
+      const q = questions[questionIndex];
+      score += choiceScore;
+      scoreHistory.push(score); // スコア履歴を記録
+      selectedChoices.push({ question: questionIndex, choice: choiceIndex, score: choiceScore });
+      
+      // 選択肢エリアを即座に非表示
+      const choicesArea = document.getElementById('choicesArea');
+      choicesArea.innerHTML = '';
+      
+      const chatArea = document.getElementById('chatArea');
+      
+      // 動的選択肢のテキストを取得
+      let choicesToUse = q.choices;
+      if (q.dynamicChoices && q.dynamicChoices[category]) {
+        choicesToUse = q.dynamicChoices[category];
+      }
+      const choiceText = choicesToUse[choiceIndex].text;
+      
+      const yourMessage = createMessage('あなた', choiceText);
+      chatArea.appendChild(yourMessage);
+      await sleep(TIMING.afterChoice);
+      chatArea.scrollTop = chatArea.scrollHeight;
+      
+      // 動的リアクション対応
+      let reactions = q.reactions[choiceIndex];
+      if (q.dynamicReactions && q.dynamicReactions[category] && q.dynamicReactions[category][choiceIndex]) {
+        reactions = q.dynamicReactions[category][choiceIndex];
+      }
+      
+      if (reactions) {
+        for (const reaction of reactions) {
+          if (reaction.user !== 'system') {
+            const typing = showTypingIndicator(chatArea);
+            await sleep(TIMING.typingDuration);
+            typing.remove();
+          }
+          
+          const reactionEl = createMessage(reaction.user, reaction.text);
+          chatArea.appendChild(reactionEl);
+          chatArea.scrollTop = chatArea.scrollHeight;
+          await sleep(TIMING.reactionDelay);
+        }
+      }
+      
+      await sleep(500);
+      
+      choicesArea.innerHTML = '';
+      
+      if (questionIndex < totalQuestions - 1) {
+        const nextBtn = document.createElement('button');
+        nextBtn.className = 'next-btn visible';
+        nextBtn.textContent = '次へ';
+        nextBtn.onclick = () => {
+          currentQuestion++;
+          showQuestion(currentQuestion);
+        };
+        choicesArea.appendChild(nextBtn);
+      } else {
+        const endBtn = document.createElement('button');
+        endBtn.className = 'next-btn visible';
+        endBtn.textContent = '結果を見る';
+        endBtn.onclick = showEnding;
+        choicesArea.appendChild(endBtn);
+      }
+    }
+
+    async function showEnding() {
+      await showSceneTransition('あなたの選択が導いた結末は——');
+      
+      document.getElementById('gameScreen').classList.add('hidden');
+      
+      // 前半（Q1-Q5）と後半（Q6-Q10）のスコアで判定
+      const midScore = scoreHistory[4] || 0; // Q5終了時点のスコア
+      const finalScore = score;
+      const latterScore = finalScore - midScore; // 後半で獲得したスコア
+      
+      let endingKey;
+      
+      if (finalScore >= 5) {
+        // 最初から距離を取っていた
+        endingKey = 'end4';
+      } else if (finalScore <= -5) {
+        // 最後まで乗っかった
+        endingKey = 'end1';
+      } else if (midScore < 0 && latterScore > 0) {
+        // 前半マイナス、後半プラス = 途中で気づいた
+        endingKey = 'end2';
+      } else {
+        // それ以外 = 傍観者
+        endingKey = 'end3';
+      }
+      
+      const ending = endings[endingKey];
+      
+      document.getElementById('endingBadge').textContent = ending.badge;
+      document.getElementById('endingBadge').className = `ending-badge ${ending.badgeClass}`;
+      document.getElementById('endingTitle').textContent = ending.title;
+      document.getElementById('endingMessage').textContent = ending.message;
+      
+      const tipsEl = document.getElementById('endingTips');
+      tipsEl.innerHTML = `
+        <h3>${ending.tipsTitle}</h3>
+        <ul>
+          ${ending.tips.map(tip => `<li>${tip}</li>`).join('')}
+        </ul>
+      `;
+      
+      document.getElementById('endingScore').textContent = `あなたのスコア: ${score}`;
+      
+      document.getElementById('endingScreen').classList.add('visible');
+      document.getElementById('progressFill').style.width = '100%';
+    }
+  </script>
+</body>
+</html>
